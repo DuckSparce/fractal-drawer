@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractal Drawer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="controls">
+    <h2>Fractal Drawer</h2>
+    <div class="control-group">
+      <label for="fractal-type">Fractal Type:</label>
+      <select id="fractal-type">
+        <option value="pythagoras">Pythagoras Tree</option>
+        <optgroup label="Algebraic">
+          <option value="mandelbrot">Mandelbrot Set</option>
+          <option value="julia">Julia Set</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div id="pythagoras-controls">
+      <label for="iterations-input">Iterations:</label>
+      <input type="number" id="iterations-input" min="0" max="14" value="8">
+      <p>Higher values = more complex tree (0-14)</p>
+      
+      <label for="angle-input">Angle (degrees):</label>
+      <input type="number" id="angle-input" min="1" max="89" value="45">
+      <p>Angle of the triangles in the tree (1-89)</p>
+      
+      <button onclick="resetView()">Reset View</button>
+    </div>
+
+    <div id="mandelbrot-controls" style="display:none;">
+      <label for="mandelbrot-power">Exponent (n):</label>
+      <select id="mandelbrot-power">
+        <option value="2">z² + c</option>
+        <option value="3">z³ + c</option>
+        <option value="4">z⁴ + c</option>
+        <option value="5">z⁵ + c</option>
+        <option value="6">z⁶ + c</option>
+      </select>
+      <label for="mandelbrot-radius">Escape Radius (R):</label>
+      <input type="number" id="mandelbrot-radius" min="0" max="10" step="0.1" value="2">
+      <label for="mandelbrot-kmax">Max Iterations (K):</label>
+      <input type="number" id="mandelbrot-kmax" min="10" max="1000" step="1" value="40">
+      <div style="margin-top:10px;">
+        <label>Start z(0):</label>
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="mandelbrot-z0-re" step="0.1" value="0" style="width:80px;" placeholder="Re(z₀)">
+          <input type="number" id="mandelbrot-z0-im" step="0.1" value="0" style="width:80px;" placeholder="Im(z₀)">
+        </div>
+        <p>Default (0, 0) for classic Mandelbrot</p>
+      </div>
+      <button onclick="resetMandelbrotView()">Reset View</button>
+    </div>
+
+    <div id="julia-controls" style="display:none;">
+      <label for="julia-power">Exponent (n):</label>
+      <select id="julia-power">
+        <option value="2">z² + c</option>
+        <option value="3">z³ + c</option>
+        <option value="4">z⁴ + c</option>
+        <option value="5">z⁵ + c</option>
+        <option value="6">z⁶ + c</option>
+      </select>
+      <label for="julia-radius">Escape Radius (R):</label>
+      <input type="number" id="julia-radius" min="0" max="10" step="0.1" value="2">
+      <label for="julia-kmax">Max Iterations (K):</label>
+      <input type="number" id="julia-kmax" min="10" max="1000" step="1" value="40">
+      <div style="margin-top:10px;">
+        <label>Constant c:</label>
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="julia-c-re" step="0.01" value="0.355" style="width:80px;" placeholder="Re(c)">
+          <input type="number" id="julia-c-im" step="0.01" value="0.355" style="width:80px;" placeholder="Im(c)">
+        </div>
+      </div>
+      <button onclick="resetJuliaView()">Reset View</button>
+    </div>
+
+    <div class="control-group">
+      <h3>Color Settings</h3>
+      <div id="color-settings-pythagoras" class="color-settings">
+        <div class="color-group">
+          <label for="start-color">Start Color:</label>
+          <input type="color" id="start-color" value="#7cfc00">
+        </div>
+        <div class="color-group">
+          <label for="end-color">End Color:</label>
+          <input type="color" id="end-color" value="#222222">
+        </div>
+      </div>
+      <div id="color-settings-mandelbrot" class="color-settings" style="display:none;">
+        <div class="color-group" style="width:100%;">
+          <label for="mandelbrot-palette">Color Palette:</label>
+          <select id="mandelbrot-palette">
+            <option value="winterForest">Winter forest</option>
+            <option value="cityNight">City at night</option>
+            <option value="concreteWalls">Concrete walls</option>
+            <option value="newDawn">A new dawn</option>
+            <option value="sunsetGlow">Sunset glow</option>
+            <option value="deepSea">Deep sea</option>
+          </select>
+        </div>
+      </div>
+      <div id="color-settings-julia" class="color-settings" style="display:none;">
+        <div class="color-group" style="width:100%;">
+          <label for="julia-palette">Color Palette:</label>
+          <select id="julia-palette">
+            <option value="winterForest">Winter forest</option>
+            <option value="cityNight">City at night</option>
+            <option value="concreteWalls">Concrete walls</option>
+            <option value="newDawn">A new dawn</option>
+            <option value="sunsetGlow">Sunset glow</option>
+            <option value="deepSea">Deep sea</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="control-group">
+      <h3>Tips</h3>
+      <ul>
+        <li>Use the mouse wheel to zoom in/out for geometrical fractals</li>
+        <li>Use the mouse right button to zoom out and left button to zoom in for algebraic fractals</li>
+        <li>Drag the canvas to move around</li>
+        <li>Switch fractal type to see different controls</li>
+        <li>Try different colors for interesting effects</li>
+      </ul>
+    </div>
+    <button id="save-image-btn" style="width:100%;margin-top:10px;">Save as Image</button>
+  </div>
+  
+  <div id="canvas-container">
+    <canvas id="canvas" style="width:100%;height:100%;display:block;"></canvas>
+  </div>
+  
+  <script src="pythagoras.js"></script>
+  <script src="mandelbrot.js"></script>
+  <script src="julia.js"></script>
+  <script>
+    // Show/hide controls based on fractal type
+    document.getElementById('fractal-type').addEventListener('change', function() {
+      const type = this.value;
+      document.getElementById('pythagoras-controls').style.display = (type === 'pythagoras') ? '' : 'none';
+      document.getElementById('mandelbrot-controls').style.display = (type === 'mandelbrot') ? '' : 'none';
+      document.getElementById('julia-controls').style.display = (type === 'julia') ? '' : 'none';
+      // Color settings dynamic switch
+      document.getElementById('color-settings-pythagoras').style.display = (type === 'pythagoras') ? '' : 'none';
+      document.getElementById('color-settings-mandelbrot').style.display = (type === 'mandelbrot') ? '' : 'none';
+      document.getElementById('color-settings-julia').style.display = (type === 'julia') ? '' : 'none';
+      if (type === 'pythagoras') {
+        redrawCanvas();
+      } else if (type === 'mandelbrot') {
+        drawMandelbrot();
+      } else if (type === 'julia') {
+        drawJulia();
+      }
+    });
+    // On page load, ensure correct color settings are shown
+    window.addEventListener('DOMContentLoaded', function() {
+      const type = document.getElementById('fractal-type').value;
+      document.getElementById('color-settings-pythagoras').style.display = (type === 'pythagoras') ? '' : 'none';
+      document.getElementById('color-settings-mandelbrot').style.display = (type === 'mandelbrot') ? '' : 'none';
+      document.getElementById('color-settings-julia').style.display = (type === 'julia') ? '' : 'none';
+      document.getElementById('pythagoras-controls').style.display = (type === 'pythagoras') ? '' : 'none';
+      document.getElementById('mandelbrot-controls').style.display = (type === 'mandelbrot') ? '' : 'none';
+      document.getElementById('julia-controls').style.display = (type === 'julia') ? '' : 'none';
+    });
+    // Save as image functionality
+    document.getElementById('save-image-btn').addEventListener('click', function() {
+      const canvas = document.getElementById('canvas');
+      const link = document.createElement('a');
+      link.download = 'fractal.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Add resetView for Pythagoras
+    function resetView() {
+      if (document.getElementById('fractal-type').value !== 'pythagoras') return;
+      // Reset zoom and pan variables (must match variable names in pythagoras.js)
+      window.scale = 1;
+      window.offsetX = 0;
+      window.offsetY = 0;
+      // Optionally reset angle, iterations, and size to defaults
+      document.getElementById("iterations-input").value = 8;
+      document.getElementById("angle-input").value = 45;
+      document.getElementById("initial-size").value = 100;
+      // Reset colors to defaults
+      document.getElementById("start-color").value = "#7cfc00";
+      document.getElementById("end-color").value = "#222222";
+      // Apply colors and redraw
+      applyColors();
+      redrawCanvas();
+    }
+
+    // Add applyColors for Pythagoras and Mandelbrot
+    function applyColors() {
+      if (document.getElementById('fractal-type').value === 'pythagoras') {
+        // Update global color variables and redraw
+        window.startColor = document.getElementById("start-color").value;
+        window.endColor = document.getElementById("end-color").value;
+        redrawCanvas();
+      } else {
+        // Mandelbrot: just redraw, palette is read on draw
+        drawMandelbrot();
+      }
+    }
+  </script>
+</body>
+</html>
